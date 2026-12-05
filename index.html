@@ -161,6 +161,33 @@
             padding: 0 16px;
         }
 
+        body.pc-mode {
+            min-width: 1200px;
+        }
+
+        body.pc-mode .container {
+            max-width: 1440px;
+            padding: 0 24px;
+        }
+
+        @media (min-width: 1024px) {
+            .container {
+                max-width: 1380px;
+                padding: 0 24px;
+            }
+            .summary-grid {
+                gap: 16px;
+            }
+            .stat-value {
+                font-size: 24px;
+            }
+            thead th,
+            tbody td,
+            tfoot td {
+                padding: 12px 16px;
+            }
+        }
+
         .header-inner {
             display: flex;
             flex-wrap: wrap;
@@ -950,6 +977,9 @@
                 </div>
 
                 <div class="header-actions">
+                    <button type="button" id="pcModeBtn" class="btn btn-ghost btn-sm" onclick="togglePcMode()">
+                        PC View
+                    </button>
                     <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-sm" onclick="toggleTheme()">
                         Light Mode
                     </button>
@@ -1541,6 +1571,7 @@
             SEEDED: 'mrtex_v2_seeded',
             PASSWORD: 'mrtex_v2_password',
             THEME: 'mrtex_v2_theme',
+            PC_MODE: 'mrtex_v2_pc_mode',
             SESSION_OK: 'mrtex_v2_unlocked'
         };
 
@@ -1562,6 +1593,7 @@
         window.addEventListener('DOMContentLoaded', () => {
             try {
                 loadTheme();
+                loadPcMode();
                 checkLockScreen();
                 setDefaultDates();
                 loadRecords();
@@ -1605,6 +1637,31 @@
         function toggleTheme() {
             const isLight = document.body.classList.contains('light-theme');
             applyTheme(isLight ? 'dark' : 'light');
+        }
+
+        /* =====================================================================
+           PC VIEW MODE HANDLING
+           ===================================================================== */
+        function loadPcMode() {
+            const savedPc = localStorage.getItem(KEYS.PC_MODE) === '1';
+            applyPcMode(savedPc);
+        }
+
+        function applyPcMode(enabled) {
+            const btn = document.getElementById('pcModeBtn');
+            if (enabled) {
+                document.body.classList.add('pc-mode');
+                if (btn) btn.textContent = 'Auto Fit';
+            } else {
+                document.body.classList.remove('pc-mode');
+                if (btn) btn.textContent = 'PC View';
+            }
+            localStorage.setItem(KEYS.PC_MODE, enabled ? '1' : '0');
+        }
+
+        function togglePcMode() {
+            const isPc = document.body.classList.contains('pc-mode');
+            applyPcMode(!isPc);
         }
 
         /* =====================================================================
