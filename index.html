@@ -105,8 +105,8 @@
             width: 52px;
             height: 52px;
             border-radius: 10px;
-            background-color: var(--btn-bg);
-            color: var(--btn-text);
+            background-color: #ffffff;
+            color: #0f172a;
             border: 1px solid var(--border-line);
             font-weight: 800;
             font-size: 18px;
@@ -114,6 +114,15 @@
             align-items: center;
             justify-content: center;
             margin-bottom: 10px;
+            overflow: hidden;
+            padding: 4px;
+        }
+
+        .lock-badge img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
         }
 
         .lock-brand h1 {
@@ -171,14 +180,31 @@
             width: 42px;
             height: 42px;
             border-radius: 8px;
-            background-color: var(--btn-bg);
-            color: var(--btn-text);
+            background-color: #ffffff;
+            color: #0f172a;
             border: 1px solid var(--border-line);
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 800;
             font-size: 15px;
+            flex-shrink: 0;
+            overflow: hidden;
+            padding: 3px;
+        }
+
+        .brand-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .print-brand-logo {
+            width: 46px;
+            height: 46px;
+            object-fit: contain;
+            display: block;
             flex-shrink: 0;
         }
 
@@ -880,7 +906,9 @@
     <div id="lockOverlay" class="no-print">
         <div class="lock-box">
             <div class="lock-brand">
-                <div class="lock-badge">MR</div>
+                <div class="lock-badge">
+                    <img src="logo.jpg" alt="M.R.TEX Logo" onerror="var p=this.parentElement||document.querySelector('.lock-badge');this.remove();if(p)p.textContent='MR';" />
+                </div>
                 <h1>M.R.TEX Accounts</h1>
                 <p>Enter password to unlock the accounting workspace</p>
             </div>
@@ -912,7 +940,9 @@
         <header class="app-header no-print">
             <div class="container header-inner">
                 <div class="brand-wrap">
-                    <div class="brand-logo">MR</div>
+                    <div class="brand-logo">
+                        <img src="logo.jpg" alt="M.R.TEX Logo" onerror="var p=this.parentElement||document.querySelector('.brand-logo');this.remove();if(p)p.textContent='MR';" />
+                    </div>
                     <div>
                         <div class="brand-title">M.R.TEX</div>
                         <div class="brand-sub">Accounting &amp; Ledger System</div>
@@ -1011,8 +1041,13 @@
                         </div>
 
                         <div class="field-group">
-                            <label for="dbInvoice">Bill / Challan No</label>
-                            <input type="text" id="dbInvoice" class="input-ctrl" placeholder="e.g. INV-201" />
+                            <label for="dbBillNo">Bill No</label>
+                            <input type="text" id="dbBillNo" class="input-ctrl" placeholder="e.g. BILL-201" />
+                        </div>
+
+                        <div class="field-group">
+                            <label for="dbChallanNo">Challan No</label>
+                            <input type="text" id="dbChallanNo" class="input-ctrl" placeholder="e.g. CH-509" />
                         </div>
 
                         <div class="field-group span-2">
@@ -1064,7 +1099,7 @@
                 <div class="card table-card">
                     <div class="toolbar no-print">
                         <div class="filter-group">
-                            <input type="text" id="dbSearch" class="input-ctrl" placeholder="Search party, bill or item..." oninput="renderDueBillTable()" />
+                            <input type="text" id="dbSearch" class="input-ctrl" placeholder="Search party, bill, challan or item..." oninput="renderDueBillTable()" />
                             <input type="month" id="dbMonth" class="input-ctrl" onchange="renderDueBillTable()" />
                             <select id="dbStatus" class="input-ctrl" onchange="renderDueBillTable()">
                                 <option value="ALL">All Status</option>
@@ -1085,7 +1120,9 @@
                             <thead>
                                 <tr>
                                     <th>Date</th>
-                                    <th>Party, Bill &amp; Item</th>
+                                    <th>Party &amp; Item</th>
+                                    <th>Bill No</th>
+                                    <th>Challan No</th>
                                     <th class="text-center">Qty</th>
                                     <th class="text-right">Unit Price</th>
                                     <th class="text-right">Total Price</th>
@@ -1654,7 +1691,8 @@
                     id: 'DB-1',
                     sample: true,
                     party: 'Square Knit Fabrics Ltd.',
-                    invoice: 'INV-101',
+                    billNo: 'BILL-101',
+                    challanNo: 'CH-401',
                     item: '34" Single Jersey Cylinder',
                     date: today,
                     qty: 2,
@@ -1797,7 +1835,8 @@
             event.preventDefault();
             const id = document.getElementById('dbId').value.trim();
             const party = document.getElementById('dbParty').value.trim();
-            const invoice = document.getElementById('dbInvoice').value.trim();
+            const billNo = document.getElementById('dbBillNo').value.trim();
+            const challanNo = document.getElementById('dbChallanNo').value.trim();
             const item = document.getElementById('dbItem').value.trim();
             const date = document.getElementById('dbDate').value;
             const qty = Math.max(0, Number(document.getElementById('dbQty').value) || 0);
@@ -1810,14 +1849,15 @@
             if (id) {
                 const idx = appState.dueBills.findIndex((x) => x.id === id);
                 if (idx !== -1) {
-                    appState.dueBills[idx] = { ...appState.dueBills[idx], party, invoice, item, date, qty, unitPrice, discount, paid };
+                    appState.dueBills[idx] = { ...appState.dueBills[idx], party, billNo, challanNo, item, date, qty, unitPrice, discount, paid };
                     showToast('Due bill updated.');
                 }
             } else {
                 appState.dueBills.unshift({
                     id: 'DB-' + Date.now(),
                     party,
-                    invoice,
+                    billNo,
+                    challanNo,
                     item,
                     date,
                     qty,
@@ -1838,7 +1878,8 @@
             if (!row) return;
             document.getElementById('dbId').value = row.id;
             document.getElementById('dbParty').value = row.party;
-            document.getElementById('dbInvoice').value = row.invoice || '';
+            document.getElementById('dbBillNo').value = row.billNo || row.invoice || '';
+            document.getElementById('dbChallanNo').value = row.challanNo || '';
             document.getElementById('dbItem').value = row.item;
             document.getElementById('dbDate').value = row.date;
             document.getElementById('dbQty').value = row.qty;
@@ -1887,12 +1928,15 @@
             return appState.dueBills.filter((b) => {
                 const c = computeDueBill(b);
                 const status = statusCode(c.net, c.paid);
+                const billVal = b.billNo || b.invoice || '';
+                const challanVal = b.challanNo || '';
                 if (st !== 'ALL' && status !== st) return false;
                 if (m && !(b.date || '').startsWith(m)) return false;
                 if (
                     q &&
                     !(b.party || '').toLowerCase().includes(q) &&
-                    !(b.invoice || '').toLowerCase().includes(q) &&
+                    !billVal.toLowerCase().includes(q) &&
+                    !challanVal.toLowerCase().includes(q) &&
                     !(b.item || '').toLowerCase().includes(q)
                 ) return false;
                 return true;
@@ -1905,7 +1949,7 @@
             const rows = getFilteredDueBills();
 
             if (!rows.length) {
-                body.innerHTML = '<tr><td colspan="10" class="text-center text-sub" style="padding: 28px;">No due bills found.</td></tr>';
+                body.innerHTML = '<tr><td colspan="12" class="text-center text-sub" style="padding: 28px;">No due bills found.</td></tr>';
                 foot.innerHTML = '';
                 return;
             }
@@ -1915,6 +1959,8 @@
             body.innerHTML = rows.map((b) => {
                 const c = computeDueBill(b);
                 const st = statusCode(c.net, c.paid);
+                const billVal = b.billNo || b.invoice || '-';
+                const challanVal = b.challanNo || '-';
                 tQty += c.qty;
                 tPrice += c.totalPrice;
                 tDisc += c.discount;
@@ -1925,9 +1971,11 @@
                     <tr>
                         <td class="text-sub num">${esc(b.date)}</td>
                         <td>
-                            <strong>${esc(b.party)}</strong> ${b.invoice ? `<span class="text-sub">[${esc(b.invoice)}]</span>` : ''}
+                            <strong>${esc(b.party)}</strong>
                             <div class="text-sub" style="font-size: 12px;">${esc(b.item)}</div>
                         </td>
+                        <td class="text-sub num">${esc(billVal)}</td>
+                        <td class="text-sub num">${esc(challanVal)}</td>
                         <td class="text-center num">${c.qty}</td>
                         <td class="text-right num">${formatMoney(c.unitPrice)}</td>
                         <td class="text-right num"><strong>${formatMoney(c.totalPrice)}</strong></td>
@@ -1947,7 +1995,7 @@
 
             foot.innerHTML = `
                 <tr>
-                    <td colspan="2" class="text-right text-sub">Totals:</td>
+                    <td colspan="4" class="text-right text-sub">Totals:</td>
                     <td class="text-center num">${tQty}</td>
                     <td></td>
                     <td class="text-right num">${formatMoney(tPrice)}</td>
@@ -1960,10 +2008,12 @@
 
         function exportDueBillCSV() {
             const rows = getFilteredDueBills();
-            const out = [['Date', 'Party', 'Bill No', 'Item', 'Qty', 'Unit Price', 'Total Price', 'Discount', 'Total Payment', 'Total Due', 'Status'].map(csvVal).join(',')];
+            const out = [['Date', 'Party', 'Bill No', 'Challan No', 'Item', 'Qty', 'Unit Price', 'Total Price', 'Discount', 'Total Payment', 'Total Due', 'Status'].map(csvVal).join(',')];
             rows.forEach((b) => {
                 const c = computeDueBill(b);
-                out.push([b.date, b.party, b.invoice || '', b.item, c.qty, c.unitPrice, c.totalPrice, c.discount, c.paid, c.due, statusCode(c.net, c.paid)].map(csvVal).join(','));
+                const billVal = b.billNo || b.invoice || '';
+                const challanVal = b.challanNo || '';
+                out.push([b.date, b.party, billVal, challanVal, b.item, c.qty, c.unitPrice, c.totalPrice, c.discount, c.paid, c.due, statusCode(c.net, c.paid)].map(csvVal).join(','));
             });
             downloadCSV(out.join('\n'), `MRTEX_Due_Bill_${todayStr()}.csv`);
         }
@@ -2709,13 +2759,15 @@
                 const rows = getFilteredDueBills();
                 let tQty = 0, tPrice = 0, tDisc = 0, tPaid = 0, tDue = 0;
 
-                headRowHTML = '<tr><th>Date</th><th>Party &amp; Item</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Unit Price</th><th style="text-align:right;">Total Price</th><th style="text-align:right;">Discount</th><th style="text-align:right;">Paid</th><th style="text-align:right;">Due</th><th style="text-align:center;">Status</th></tr>';
+                headRowHTML = '<tr><th>Date</th><th>Party &amp; Item</th><th>Bill No</th><th>Challan No</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Unit Price</th><th style="text-align:right;">Total Price</th><th style="text-align:right;">Discount</th><th style="text-align:right;">Paid</th><th style="text-align:right;">Due</th><th style="text-align:center;">Status</th></tr>';
                 bodyRowsHTML = rows.map((b) => {
                     const c = computeDueBill(b);
+                    const billVal = b.billNo || b.invoice || '-';
+                    const challanVal = b.challanNo || '-';
                     tQty += c.qty; tPrice += c.totalPrice; tDisc += c.discount; tPaid += c.paid; tDue += c.due;
-                    return `<tr><td>${esc(b.date)}</td><td><strong>${esc(b.party)}</strong> — ${esc(b.item)}</td><td style="text-align:center;">${c.qty}</td><td style="text-align:right;">${formatMoney(c.unitPrice)}</td><td style="text-align:right;">${formatMoney(c.totalPrice)}</td><td style="text-align:right;">${formatMoney(c.discount)}</td><td style="text-align:right;">${formatMoney(c.paid)}</td><td style="text-align:right;">${formatMoney(c.due)}</td><td style="text-align:center;">${statusCode(c.net, c.paid)}</td></tr>`;
+                    return `<tr><td>${esc(b.date)}</td><td><strong>${esc(b.party)}</strong> — ${esc(b.item)}</td><td>${esc(billVal)}</td><td>${esc(challanVal)}</td><td style="text-align:center;">${c.qty}</td><td style="text-align:right;">${formatMoney(c.unitPrice)}</td><td style="text-align:right;">${formatMoney(c.totalPrice)}</td><td style="text-align:right;">${formatMoney(c.discount)}</td><td style="text-align:right;">${formatMoney(c.paid)}</td><td style="text-align:right;">${formatMoney(c.due)}</td><td style="text-align:center;">${statusCode(c.net, c.paid)}</td></tr>`;
                 }).join('');
-                footRowHTML = `<tr><td colspan="2" style="text-align:right;">Totals:</td><td style="text-align:center;">${tQty}</td><td></td><td style="text-align:right;">${formatMoney(tPrice)}</td><td style="text-align:right;">${formatMoney(tDisc)}</td><td style="text-align:right;">${formatMoney(tPaid)}</td><td style="text-align:right;">${formatMoney(tDue)}</td><td></td></tr>`;
+                footRowHTML = `<tr><td colspan="4" style="text-align:right;">Totals:</td><td style="text-align:center;">${tQty}</td><td></td><td style="text-align:right;">${formatMoney(tPrice)}</td><td style="text-align:right;">${formatMoney(tDisc)}</td><td style="text-align:right;">${formatMoney(tPaid)}</td><td style="text-align:right;">${formatMoney(tDue)}</td><td></td></tr>`;
             } else if (kind === 'factory' && appState.activeFactoryId) {
                 const fac = appState.factories.find((f) => f.id === appState.activeFactoryId);
                 title = `Machine Rent Statement — ${fac ? esc(fac.name) : 'Factory'}`;
@@ -2761,9 +2813,12 @@
             return `
                 <div>
                     <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:14px;">
-                        <div>
-                            <div style="font-size:20px;font-weight:800;">M.R.TEX</div>
-                            <div style="font-size:11px;color:#475569;">Accounting Statement</div>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <img src="logo.jpg" alt="M.R.TEX Logo" class="print-brand-logo" onerror="this.style.display='none';" />
+                            <div>
+                                <div style="font-size:20px;font-weight:800;">M.R.TEX</div>
+                                <div style="font-size:11px;color:#475569;">Accounting Statement</div>
+                            </div>
                         </div>
                         <div style="text-align:right;">
                             <div style="font-size:13px;font-weight:700;">${title}</div>
@@ -2772,7 +2827,7 @@
                     </div>
                     <table>
                         <thead>${headRowHTML}</thead>
-                        <tbody>${bodyRowsHTML || '<tr><td colspan="9" style="text-align:center;padding:12px;">No records.</td></tr>'}</tbody>
+                        <tbody>${bodyRowsHTML || '<tr><td colspan="11" style="text-align:center;padding:12px;">No records.</td></tr>'}</tbody>
                         <tfoot>${footRowHTML}</tfoot>
                     </table>
                 </div>`;
